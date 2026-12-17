@@ -1,0 +1,630 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: #ffffff;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+#root {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  height: 100%;
+}
+
+.centred {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100dvh;
+  padding: 12px 0;
+}
+
+/* ── Card ────────────────────────────────────────────────────────── */
+
+.card {
+  background-color: #ffffff;
+  border: 1px solid #e0e0e0;
+  border-radius: 20px;
+  width: calc(100vw - 32px);
+  max-width: 400px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+  margin-bottom: 10px;
+  flex: 1;
+  overflow: hidden;
+}
+
+.rule-card {
+  /* same flex:1 as .card */
+}
+
+.character {
+  font-size: clamp(48px, 10dvh, 72px);
+  font-weight: bold;
+  text-align: center;
+  margin-bottom: 4px;
+  line-height: 1.4;
+}
+
+.thai-name {
+  font-size: 20px;
+  color: #222222;
+  text-align: center;
+  margin-bottom: 6px;
+}
+
+.name-label {
+  font-size: 15px;
+  color: #555555;
+  text-align: center;
+  margin-bottom: 2px;
+  font-style: italic;
+}
+
+.meaning-label {
+  font-size: 13px;
+  color: #888888;
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+.class-label {
+  font-size: 18px;
+  text-align: center;
+  margin-bottom: 6px;
+}
+
+.pair-label {
+  font-size: 14px;
+  line-height: 20px;
+  height: 20px;
+  color: #888888;
+  text-align: center;
+  letter-spacing: 0.5px;
+}
+
+.hidden {
+  opacity: 0;
+}
+
+/* ── Tonal rule card rows ────────────────────────────────────────── */
+
+.rule-word {
+  font-size: clamp(32px, 8dvh, 56px);
+  font-weight: bold;
+  text-align: center;
+  color: #111111;
+  line-height: 1.4;
+  margin-bottom: 4px;
+}
+
+.rule-romanisation {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 24px;
+  height: 24px;
+  text-align: center;
+  color: #1a237e;
+  margin-bottom: 2px;
+}
+
+.rule-meaning {
+  font-size: 13px;
+  line-height: 18px;
+  height: 18px;
+  color: #888888;
+  text-align: center;
+  font-style: italic;
+  margin-bottom: 6px;
+}
+
+.rule-label {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  height: 18px;
+  text-align: center;
+  color: #888888;
+  letter-spacing: 0.3px;
+  margin-bottom: 2px;
+}
+
+.rule-consonant {
+  font-size: 14px;
+  line-height: 20px;
+  height: 20px;
+  color: #555555;
+  text-align: center;
+  margin-bottom: 2px;
+}
+
+.rule-tone-mark {
+  font-size: 14px;
+  line-height: 20px;
+  height: 20px;
+  color: #555555;
+  text-align: center;
+  margin-bottom: 2px;
+}
+
+.rule-tone {
+  font-size: 18px;
+  font-weight: bold;
+  line-height: 24px;
+  height: 24px;
+  text-align: center;
+  color: #2e7d32;
+}
+
+/* ── Vocabulary card rows ────────────────────────────────────────── */
+
+.vocab-card {
+  padding: 16px;
+}
+
+.vocab-question-primary {
+  font-size: clamp(22px, 5vw, 32px);
+  font-weight: bold;
+  text-align: center;
+  color: #111111;
+  line-height: 40px;
+  height: 40px;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+
+.vocab-question-secondary {
+  font-size: 16px;
+  color: #555555;
+  text-align: center;
+  line-height: 22px;
+  height: 22px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+
+.vocab-solution-primary {
+  font-size: clamp(22px, 5vw, 32px);
+  font-weight: bold;
+  line-height: 40px;
+  height: 40px;
+  overflow: hidden;
+  text-align: center;
+  color: #1a237e;
+  margin-bottom: 6px;
+}
+
+.vocab-solution-secondary {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 22px;
+  height: 22px;
+  overflow: hidden;
+  text-align: center;
+  color: #555555;
+  font-style: italic;
+}
+
+/* ── Speaking card rows ──────────────────────────────────────────── */
+
+.speaking-card {
+  padding: 16px;
+}
+
+.speaking-category {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  color: #1565c0;
+  text-align: center;
+  line-height: 18px;
+  height: 18px;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+
+.speaking-question {
+  font-size: clamp(20px, 5vw, 28px);
+  font-weight: bold;
+  text-align: center;
+  color: #111111;
+  line-height: 36px;
+  height: 36px;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.speaking-question-secondary {
+  font-size: 16px;
+  font-weight: 500;
+  text-align: center;
+  color: #555555;
+  line-height: 22px;
+  height: 22px;
+  overflow: hidden;
+  font-style: italic;
+  margin-bottom: 6px;
+}
+
+.speaking-solution {
+  font-size: clamp(22px, 5vw, 32px);
+  font-weight: bold;
+  text-align: center;
+  color: #1a237e;
+  line-height: 40px;
+  height: 40px;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+
+.speaking-solution-secondary {
+  font-size: 16px;
+  font-weight: 500;
+  text-align: center;
+  color: #555555;
+  line-height: 22px;
+  height: 22px;
+  overflow: hidden;
+  font-style: italic;
+}
+
+/* ── Writing card rows ───────────────────────────────────────────── */
+
+.writing-card {
+  padding: 16px;
+}
+
+.writing-english {
+  font-size: clamp(22px, 5vw, 32px);
+  font-weight: bold;
+  text-align: center;
+  color: #111111;
+  line-height: 40px;
+  height: 40px;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+
+.writing-grammar {
+  font-size: 13px;
+  color: #888888;
+  text-align: center;
+  font-style: italic;
+  margin-bottom: 10px;
+}
+
+.writing-input {
+  width: 80%;
+  max-width: 300px;
+  padding: 10px 12px;
+  border: 2px solid #1565c0;
+  border-radius: 10px;
+  font-size: 22px;
+  text-align: center;
+  outline: none;
+  margin-bottom: 12px;
+  font-family: inherit;
+}
+
+.writing-input::placeholder {
+  color: #b0bec5;
+  font-size: 16px;
+}
+
+.writing-input:focus {
+  border-color: #7e57c2;
+  box-shadow: 0 0 0 3px rgba(126, 87, 194, 0.18);
+}
+
+.writing-answer-thai {
+  font-size: clamp(22px, 5vw, 32px);
+  font-weight: bold;
+  text-align: center;
+  color: #1a237e;
+  line-height: 40px;
+  height: 40px;
+  overflow: hidden;
+  margin-bottom: 4px;
+}
+
+.writing-answer-latinised {
+  font-size: 16px;
+  font-weight: 500;
+  text-align: center;
+  color: #555555;
+  line-height: 22px;
+  height: 22px;
+  overflow: hidden;
+  font-style: italic;
+}
+
+.gesture-surface {
+  width: calc(100vw - 32px);
+  max-width: 400px;
+  display: flex;
+  align-items: stretch;
+  flex: 1;
+  min-height: 0;
+  justify-content: center;
+  touch-action: pan-y;
+  user-select: none;
+  position: relative;
+}
+
+.card.with-inline-controls {
+  justify-content: flex-start;
+}
+
+.card-content-area {
+  width: 100%;
+  min-height: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.card-inline-controls {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.card-inline-button {
+  border: none;
+  background-color: transparent;
+  color: inherit;
+  border-radius: 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  padding: 4px 0;
+  cursor: pointer;
+  width: auto;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card-inline-button:hover {
+  opacity: 0.75;
+}
+
+.gesture-surface > .card {
+  width: 100%;
+  height: 100%;
+  margin-bottom: 0;
+}
+
+.improvement-hint {
+  min-height: 18px;
+  margin-bottom: 8px;
+  font-size: 12px;
+  color: #607d8b;
+  text-align: center;
+}
+
+.improvement-hint.selected {
+  color: #2e7d32;
+  font-weight: 600;
+}
+
+.toast-notification {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  background-color: rgba(33, 33, 33, 0.92);
+  color: #ffffff;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.2;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25);
+  z-index: 20;
+  max-width: calc(100vw - 32px);
+  text-align: center;
+}
+
+/* ── Buttons ─────────────────────────────────────────────────────── */
+
+.button {
+  width: 140px;
+  text-align: center;
+  background-color: #1565c0;
+  padding: 12px 0;
+  border-radius: 8px;
+  border: none;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.button:hover:not(:disabled) {
+  opacity: 0.85;
+}
+
+.button:disabled {
+  background-color: #90a4ae;
+  cursor: default;
+}
+
+.complete-buttons {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.back-button {
+  margin-top: 2px;
+  background-color: #455a64;
+}
+
+.toggle-button {
+  width: 140px;
+  text-align: center;
+  padding: 5px 0;
+  margin-bottom: 8px;
+  border-radius: 8px;
+  border: 1px solid #1565c0;
+  background: none;
+  color: #1565c0;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.direction-toggle {
+  width: 100px;
+  text-align: center;
+  padding: 4px 0;
+  margin-bottom: 8px;
+  border-radius: 16px;
+  border: 1px solid #7e57c2;
+  background: none;
+  color: #7e57c2;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  letter-spacing: 0.5px;
+}
+
+.play-button {
+  margin-bottom: 6px;
+  padding: 5px 18px;
+  border-radius: 20px;
+  border: 1px solid #1565c0;
+  background: none;
+  color: #1565c0;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.button-row {
+  display: flex;
+  flex-direction: row;
+  gap: 16px;
+}
+
+.util-row {
+  display: flex;
+  flex-direction: row;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.util-button {
+  width: 128px;
+  text-align: center;
+  padding: 6px 0;
+  border-radius: 8px;
+  border: 1px solid #1565c0;
+  background: none;
+  color: #1565c0;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.util-button:disabled {
+  border-color: #90a4ae;
+  color: #90a4ae;
+  cursor: default;
+}
+
+.util-button-back {
+  margin-top: 6px;
+}
+
+.complete-text {
+  font-size: 28px;
+  font-weight: bold;
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+/* ── Menu ────────────────────────────────────────────────────────── */
+
+.menu-title {
+  font-size: 36px;
+  font-weight: bold;
+  text-align: center;
+  margin-bottom: 8px;
+  color: #1a237e;
+}
+
+.menu-subtitle {
+  font-size: 16px;
+  color: #666666;
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.menu-button {
+  width: clamp(220px, 60vw, 320px);
+  margin-bottom: 10px;
+}
+
+.category-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 10px;
+  width: clamp(220px, 60vw, 320px);
+}
+
+.category-button {
+  width: 100%;
+  font-size: 14px;
+  padding: 10px 4px;
+}
+
+/* ── Small-height screens (e.g. phones in landscape, short devices) ── */
+
+@media (max-height: 640px) {
+  .card {
+    padding: 8px 12px;
+    margin-bottom: 6px;
+  }
+
+  .button {
+    padding: 8px 0;
+    font-size: 14px;
+  }
+
+  .centred {
+    padding: 4px 0;
+  }
+
+  .menu-subtitle {
+    margin-bottom: 20px;
+  }
+}
