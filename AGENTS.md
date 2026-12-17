@@ -25,4 +25,4 @@ python3 book/generate_audio.py  # manifest -> MP3s (only missing files)
 
 ## Deployment
 
-GitHub Actions (`.github/workflows/deploy.yml`) runs `npm run ci` + build and deploys `dist/` to GitHub Pages on every push to `main`. Vite `base` is `/jingjiang/` and must match the repo name.
+GitHub Actions (`.github/workflows/deploy.yml`) runs `npm run ci` + build and publishes `dist/` to the `gh-pages` branch on every push to `main`. Vite `base` is `/jingjiang/` and must match the repo name.

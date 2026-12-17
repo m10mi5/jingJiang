@@ -249,7 +249,7 @@ Swipe completion listens for release events globally (`mouseup` / `touchend`). I
 
 ## Deployment
 
-Static site to **GitHub Pages** via `.github/workflows/deploy.yml` on push to `main`: `npm ci` → `npm run ci` → `npm run build` → upload `dist/` → deploy. Vite `base` is `/jingjiang/`.
+Static site to **GitHub Pages** via `.github/workflows/deploy.yml` on push to `main`: `npm ci` → `npm run ci` → `npm run build` → publish `dist/` to the `gh-pages` branch (`peaceiris/actions-gh-pages`). Repo Settings → Pages must be set to "Deploy from a branch" → `gh-pages` once (one-time bootstrap). Vite `base` is `/jingjiang/`.
 
 ---
 
