@@ -28,9 +28,9 @@ The app is a sibling of the Sawasdee (Thai) app and intentionally shares its UI,
 ## File Structure
 
 ```
-jingjiang/
+jingJiang/
 ├── index.html          # Vite HTML entry point
-├── vite.config.ts      # Vite config (React plugin, base '/jingjiang/')
+├── vite.config.ts      # Vite config (React plugin, base '/jingJiang/')
 ├── vitest.config.ts    # Vitest config (jsdom environment, setup file)
 ├── tsconfig.json       # TypeScript config
 ├── package.json        # Dependencies and scripts
@@ -149,7 +149,7 @@ export interface VocabItem {
 }
 ```
 
-### Content — 38 vocabulary items
+### Content — 140 vocabulary items
 
 All items live in the **my-vocab** category ("My Vocab") — the user's own words, curated from `vocab.md` (rough pinyin, often without tones or with typos) into correct hanzi + tone-marked pinyin. Notable fixes: `ij` → 一 yī, `gi` → 七 qī, `shen de ma` → 真的吗 zhēn de ma, `bu you` → 没有 méi yǒu. New lines added to `vocab.md` get curated into `book/my_vocab.json` on the next content pass.
 
@@ -249,7 +249,7 @@ Swipe completion listens for release events globally (`mouseup` / `touchend`). I
 
 ## Deployment
 
-Static site to **GitHub Pages** via `.github/workflows/deploy.yml` on push to `main`: `npm ci` → `npm run ci` → `npm run build` → publish `dist/` to the `gh-pages` branch (`peaceiris/actions-gh-pages`). Repo Settings → Pages must be set to "Deploy from a branch" → `gh-pages` once (one-time bootstrap). Vite `base` is `/jingjiang/`.
+Static site to **GitHub Pages** via `.github/workflows/deploy.yml` on push to `main`: `npm ci` → `npm run ci` → `npm run build` → publish `dist/` to the `gh-pages` branch (`peaceiris/actions-gh-pages`). Repo Settings → Pages must be set to "Deploy from a branch" → `gh-pages` once (one-time bootstrap). Vite `base` is `/jingJiang/`.
 
 ---
 
