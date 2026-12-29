@@ -21,11 +21,10 @@ Keep the spec accurate and self-contained — a developer reading only `PROJECT_
 
 ## Data files are generated
 
-Never edit `src/pinyin.ts` or `src/vocabulary.ts` directly. Edit the JSON sources in `book/` (`pinyin.json`, `vocabulary.json`, `my_vocab.json`), then run:
+Never edit `src/pinyin.ts` or `src/vocabulary.ts` directly. Edit the JSON sources in `book/` (`pinyin.json`, `my_vocab.json`), then run:
 
 ```bash
-python3 book/generate.py        # regenerate TS + audio manifest
-python3 book/generate_audio.py  # synthesise missing MP3s (edge-tts)
+python3 book/generate.py        # regenerate TS
 ```
 
 The user's rough word list `vocab.md` is curated into `book/my_vocab.json` (fix tones, add hanzi and grammar) — never wired in raw.
@@ -34,7 +33,7 @@ The user's rough word list `vocab.md` is curated into `book/my_vocab.json` (fix 
 
 ## Audio policy
 
-Every card ships a pre-generated MP3 in `public/audio/` synthesised with edge-tts (`zh-CN-XiaoxiaoNeural`). Do not add features that depend on the browser's speech synthesis — `speakChinese()`'s Web Speech API path is a last-resort fallback only.
+Audio is device speech synthesis only — `speakChinese()` uses the browser's Web Speech API (`zh-CN`). Do not add MP3 files, `audio` fields, or offline TTS generation steps.
 
 ---
 

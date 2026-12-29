@@ -20,4 +20,4 @@ dist/
 
 # Images
 *.jpeg
-/book/*
+/book/*.pdf

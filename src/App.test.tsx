@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, fireEvent, act } from '@testing-library/react';
 import { PINYIN_INITIALS, PINYIN_FINALS, PINYIN_TONES } from './pinyin';
-import { VOCABULARY, VOCABULARY_CATEGORIES } from './vocabulary';
+import { VOCABULARY } from './vocabulary';
 import type { Grammar, VocabItem } from './vocabulary';
 import { autoFitStyle, shuffleArray } from './utils';
 import App, { FlashcardDeck, VocabularyDeck } from './App';
@@ -11,21 +11,6 @@ vi.mock('./speech', () => ({
 }));
 
 import { speakChinese } from './speech';
-
-// jsdom normalises inline style hex values to rgb()
-const INITIAL_GROUP_COLORS = {
-    plosive: 'rgb(21, 101, 192)',
-    nasal: 'rgb(46, 125, 50)',
-    fricative: 'rgb(198, 40, 40)',
-    affricate: 'rgb(230, 81, 0)',
-    lateral: 'rgb(106, 27, 154)',
-    approximant: 'rgb(0, 105, 92)',
-} as const;
-const FINAL_GROUP_COLORS = {
-    simple: 'rgb(21, 101, 192)',
-    compound: 'rgb(46, 125, 50)',
-    nasal: 'rgb(230, 81, 0)',
-} as const;
 
 beforeEach(() => {
     window.localStorage.clear();
@@ -194,21 +179,6 @@ describe('Data normalisation', () => {
         });
     });
 
-    it('uses .mp3 filenames whenever a vocabulary item has pre-generated audio', () => {
-        VOCABULARY.forEach(item => {
-            if (item.audio !== undefined) {
-                expect(item.audio).toMatch(/\.mp3$/);
-            }
-        });
-    });
-
-    it('uses .mp3 filenames whenever a pinyin card has pre-generated audio', () => {
-        [...PINYIN_INITIALS, ...PINYIN_FINALS, ...PINYIN_TONES].forEach(item => {
-            if (item.audio !== undefined) {
-                expect(item.audio).toMatch(/\.mp3$/);
-            }
-        });
-    });
 });
 
 // ── 2. <App /> home screen ────────────────────────────────────────────────────
@@ -295,20 +265,18 @@ describe('<App /> home screen', () => {
         expect(getByText('Pinyin')).toBeTruthy();
     });
 
-    it('navigates to vocabulary category screen', () => {
-        const { getByText } = render(<App />);
+    it('navigates straight into the vocabulary deck', () => {
+        const { getByText, queryByText } = render(<App />);
         fireEvent.click(getByText('Vocabulary'));
-        expect(getByText('Choose a category')).toBeTruthy();
-        expect(getByText('All')).toBeTruthy();
+        expect(getByText('Show Solution')).toBeTruthy();
+        expect(queryByText('Choose a category')).toBeNull();
+        expect(queryByText('All')).toBeNull();
     });
 
-    it('navigates to vocabulary deck via All and back', () => {
+    it('returns from vocabulary deck to home via Back to Menu', () => {
         const { getByText } = render(<App />);
         fireEvent.click(getByText('Vocabulary'));
-        fireEvent.click(getByText('All'));
-        expect(getByText('Show Solution')).toBeTruthy();
-        fireEvent.click(getByText('Back to Categories'));
-        fireEvent.click(getByText('Back'));
+        fireEvent.click(getByText('Back to Menu'));
         expect(getByText('Pinyin')).toBeTruthy();
         expect(getByText('Vocabulary')).toBeTruthy();
     });
@@ -436,20 +404,15 @@ describe('<App /> home screen', () => {
 // ── 2b. <VocabularyDeck /> ────────────────────────────────────────────────────
 
 function renderVocabDeck() {
-    const utils = render(<VocabularyDeck onBack={vi.fn()} />);
-    // Enter deck via "All" on category selection screen
-    fireEvent.click(utils.getByText('All'));
-    return utils;
+    return render(<VocabularyDeck onBack={vi.fn()} />);
 }
 
 describe('<VocabularyDeck />', () => {
-    it('shows category selection screen on first render', () => {
-        const { getByText } = render(<VocabularyDeck onBack={vi.fn()} />);
-        expect(getByText('Choose a category')).toBeTruthy();
-        VOCABULARY_CATEGORIES.forEach(cat => {
-            expect(getByText(cat.label)).toBeTruthy();
-        });
-        expect(getByText('All')).toBeTruthy();
+    it('opens directly into the card deck without a category screen', () => {
+        const { getByTestId, queryByText } = render(<VocabularyDeck onBack={vi.fn()} />);
+        expect(getByTestId('vocab-question-primary')).toBeTruthy();
+        expect(queryByText('Choose a category')).toBeNull();
+        expect(queryByText('All')).toBeNull();
     });
 
     it('shows question text after entering deck', () => {
@@ -527,16 +490,6 @@ describe('<VocabularyDeck />', () => {
         expect(VOCABULARY.map(v => v.chinese)).toContain(text);
     });
 
-    it('passes audio filename to speakChinese when play is pressed', () => {
-        (speakChinese as ReturnType<typeof vi.fn>).mockClear();
-        const { getByTestId } = renderVocabDeck();
-        fireEvent.click(getByTestId('play-btn'));
-        const [text, audio] = (speakChinese as ReturnType<typeof vi.fn>).mock.calls[0];
-        const matchingItems = VOCABULARY.filter(v => v.chinese === text);
-        expect(matchingItems.length).toBeGreaterThan(0);
-        expect(matchingItems.map(v => v.audio)).toContain(audio);
-    });
-
     it('shows Deck Complete after going through all cards', () => {
         const { getByText } = renderVocabDeck();
         for (let i = 0; i < UNIQUE_VOCABULARY_CARD_COUNT; i++) {
@@ -585,18 +538,9 @@ describe('<VocabularyDeck />', () => {
         expect(getByTestId('vocab-solution-primary').classList.contains('hidden')).toBe(true);
     });
 
-    it('filters vocabulary by category', () => {
-        const { getByText, getByTestId } = render(<VocabularyDeck onBack={vi.fn()} />);
-        fireEvent.click(getByText('My Vocab'));
-        const q = getByTestId('vocab-question-primary');
-        const myItems = VOCABULARY.filter(v => v.category === 'my-vocab');
-        expect(myItems.map(v => v.english)).toContain(q.textContent);
-    });
-
     it('applies autoFitStyle on long text to prevent clipping', () => {
         Object.defineProperty(window, 'innerWidth', { value: 375, writable: true });
-        const { getByTestId, getByText } = render(<VocabularyDeck onBack={vi.fn()} />);
-        fireEvent.click(getByText('All'));
+        const { getByTestId } = render(<VocabularyDeck onBack={vi.fn()} />);
         fireEvent.click(getByTestId('toggle-direction-btn'));
         const el = getByTestId('vocab-question-primary');
         const text = el.textContent ?? '';
@@ -624,33 +568,16 @@ describe('<FlashcardDeck /> rendering', () => {
         expect(getByText('Deck Complete!')).toBeTruthy();
     });
 
-    it('shows a group label for initials', () => {
-        const { getByText } = renderInitialsDeck();
-        fireEvent.click(getByText('Show Details'));
-        expect(getByText(/^(plosive|nasal|fricative|affricate|lateral|approximant)$/)).toBeTruthy();
-    });
-
-    it('group label colour matches the initial group-to-hex mapping', () => {
-        const { getByTestId, getByText } = renderInitialsDeck();
-        fireEvent.click(getByText('Show Details'));
-        const groupEl = getByTestId('class-label');
-        const group = groupEl.textContent as keyof typeof INITIAL_GROUP_COLORS;
-        expect(groupEl.style.color).toBe(INITIAL_GROUP_COLORS[group]);
-    });
-
-    it('group label colour matches the final group-to-hex mapping', () => {
-        const { getByTestId, getByText } = renderFinalsDeck();
-        fireEvent.click(getByText('Show Details'));
-        const groupEl = getByTestId('class-label');
-        const group = groupEl.textContent as keyof typeof FINAL_GROUP_COLORS;
-        expect(groupEl.style.color).toBe(FINAL_GROUP_COLORS[group]);
+    it('shows no group or pronunciation-hint labels', () => {
+        const { queryByTestId } = renderInitialsDeck();
+        expect(queryByTestId('class-label')).toBeNull();
+        expect(queryByTestId('pair-label')).toBeNull();
     });
 
     it('hides detail labels by default', () => {
         const { getByTestId } = renderInitialsDeck();
         expect(getByTestId('name-label').classList.contains('hidden')).toBe(true);
         expect(getByTestId('meaning-label').classList.contains('hidden')).toBe(true);
-        expect(getByTestId('class-label').classList.contains('hidden')).toBe(true);
     });
 
     it('shows example pinyin and meaning when details are visible', () => {
@@ -744,30 +671,24 @@ describe('Gestures', () => {
 describe('Play button', () => {
     beforeEach(() => (speakChinese as ReturnType<typeof vi.fn>).mockClear());
 
-    it('speaks the example hanzi of the current initial with audio', () => {
+    it('speaks the example hanzi of the current initial', () => {
         const { getByTestId } = renderInitialsDeck();
         fireEvent.click(getByTestId('play-btn'));
-        const [text, audio] = (speakChinese as ReturnType<typeof vi.fn>).mock.calls[0];
+        const text = (speakChinese as ReturnType<typeof vi.fn>).mock.calls[0][0];
         expect(PINYIN_INITIALS.map(i => i.exampleHanzi)).toContain(text);
-        const match = PINYIN_INITIALS.find(i => i.exampleHanzi === text);
-        expect(audio).toBe(match?.audio);
     });
 
-    it('speaks the example hanzi of the current final with audio', () => {
+    it('speaks the example hanzi of the current final', () => {
         const { getByTestId } = renderFinalsDeck();
         fireEvent.click(getByTestId('play-btn'));
-        const [text, audio] = (speakChinese as ReturnType<typeof vi.fn>).mock.calls[0];
+        const text = (speakChinese as ReturnType<typeof vi.fn>).mock.calls[0][0];
         expect(PINYIN_FINALS.map(i => i.exampleHanzi)).toContain(text);
-        const match = PINYIN_FINALS.find(i => i.exampleHanzi === text);
-        expect(audio).toBe(match?.audio);
     });
 
-    it('speaks the hanzi of the current tone card with audio', () => {
+    it('speaks the hanzi of the current tone card', () => {
         const { getByTestId } = render(<FlashcardDeck data={PINYIN_TONES} onBack={vi.fn()} />);
         fireEvent.click(getByTestId('play-btn'));
-        const [text, audio] = (speakChinese as ReturnType<typeof vi.fn>).mock.calls[0];
+        const text = (speakChinese as ReturnType<typeof vi.fn>).mock.calls[0][0];
         expect(PINYIN_TONES.map(t => t.hanzi)).toContain(text);
-        const match = PINYIN_TONES.find(t => t.hanzi === text);
-        expect(audio).toBe(match?.audio);
     });
 });

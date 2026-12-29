@@ -29,19 +29,18 @@
 ## What You Can Practice
 
 - Pinyin: initials, finals, and tones (with example words)
-- Vocabulary: category-based cards with direction toggle (EN → ZH / ZH → EN)
+- Vocabulary: your own vocabulary list (EN → ZH / ZH → EN direction toggle)
 - Script and Writing: coming soon
 - Improvement Needed: your personal review deck built from marked cards
 
 ## Audio
 
-Audio is synthesised ahead of time via the NetEase Youdao dictionary voice endpoint (`book/generate_audio.py`) and shipped in `public/audio/`. Generation is incremental — cards whose MP3 hasn't been generated yet fall back to your device's Chinese speech synthesis. Run `python3 book/generate_audio.py` followed by `python3 book/generate.py` to fill in the rest.
+Speech is produced by your device's built-in speech synthesis (Web Speech API, `zh-CN`). No audio files are bundled. A device with a Chinese voice installed is recommended.
 
 ## Requirements
 
 - Node.js 20+
 - npm
-- Python 3 + `pip install edge-tts` (only for regenerating audio)
 
 ## Quick Start
 
@@ -63,14 +62,13 @@ Open the URL shown by Vite (usually http://localhost:5173).
    - Long press center: show or hide details/answer
    - Double tap center: add/remove from Improvement Needed
 3. In-card controls: ▶ Listen and Show/Hide Details or Solution.
-4. Deck controls below the card: Previous / Next, Back to Start / Shuffle Deck, Back to Menu or Categories.
+4. Deck controls below the card: Previous / Next, Back to Start / Shuffle Deck, Back to Menu.
 
 ## Updating Content
 
 ```bash
 # edit book/pinyin.json or book/my_vocab.json, then:
-python3 book/generate.py        # regenerate src/*.ts + audio manifest
-python3 book/generate_audio.py  # synthesise missing MP3s
+python3 book/generate.py        # regenerate src/*.ts
 npm run ci                      # verify
 ```
 

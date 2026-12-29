@@ -1,19 +1,24 @@
 /// <reference types="vite/client" />
 
 /**
- * Play a pre-generated audio file from public/audio/.
- * All cards ship an MP3 synthesised by edge-tts (see book/generate_audio.py);
- * browser TTS is only a last-resort fallback and is never the primary path.
+ * Speak Mandarin text using the device's built-in speech synthesis
+ * (Web Speech API, lang zh-CN). No audio files are used.
  */
-export function speakChinese(text: string, audioFile?: string): void {
-    if (audioFile) {
-        const audio = new Audio(`${import.meta.env.BASE_URL}audio/${audioFile}`);
-        audio.play();
+export function speakChinese(text: string): void {
+    if (typeof window === 'undefined' || !window.speechSynthesis) {
         return;
     }
-    if (typeof window === 'undefined' || !window.speechSynthesis) return;
+
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = 'zh-CN';
+
+    const voices = window.speechSynthesis.getVoices();
+    const zhVoice = voices.find(v => /^zh([-_]CN)?/i.test(v.lang))
+        ?? voices.find(v => /zh|cmn|chinese/i.test(`${v.lang} ${v.name}`));
+    if (zhVoice) {
+        utterance.voice = zhVoice;
+    }
+
     window.speechSynthesis.speak(utterance);
 }

@@ -8,8 +8,8 @@ import {
 } from 'react';
 import { PINYIN_INITIALS, PINYIN_FINALS, PINYIN_TONES } from './pinyin';
 import type { PinyinInitial, PinyinFinal, PinyinTone } from './pinyin';
-import { VOCABULARY, VOCABULARY_CATEGORIES } from './vocabulary';
-import type { VocabItem, VocabularyCategory } from './vocabulary';
+import { VOCABULARY } from './vocabulary';
+import type { VocabItem } from './vocabulary';
 import { autoFitStyle, shuffleArray } from './utils';
 import { speakChinese } from './speech';
 
@@ -74,8 +74,6 @@ function getFlashcardId(item: FlashcardItem): string {
 function getVocabularyId(item: VocabItem): string {
     return [
         'vocabulary',
-        toKeySegment(item.category),
-        toKeySegment(item.audio ?? ''),
         toKeySegment(item.chinese),
         toKeySegment(item.english),
     ].join('|');
@@ -119,10 +117,6 @@ function getFlashcardSpeechText(item: FlashcardItem): string {
         return item.hanzi;
     }
     return item.exampleHanzi;
-}
-
-function getFlashcardAudio(item: FlashcardItem): string | undefined {
-    return item.audio;
 }
 
 function getImprovementCardLabel(card: ImprovementCard): string {
@@ -432,22 +426,7 @@ const IMPROVEMENT_LIBRARY: ImprovementCard[] = [
 
 const IMPROVEMENT_LIBRARY_BY_ID = new Map(IMPROVEMENT_LIBRARY.map(card => [card.id, card]));
 
-// ─── Group colour maps ───────────────────────────────────────────────────────
-
-const INITIAL_GROUP_COLORS: Record<PinyinInitial['group'], string> = {
-    Plosive: '#1565c0',
-    Nasal: '#2e7d32',
-    Fricative: '#c62828',
-    Affricate: '#e65100',
-    Lateral: '#6a1b9a',
-    Approximant: '#00695c',
-};
-
-const FINAL_GROUP_COLORS: Record<PinyinFinal['group'], string> = {
-    Simple: '#1565c0',
-    Compound: '#2e7d32',
-    Nasal: '#e65100',
-};
+// ─── Tone colour map ─────────────────────────────────────────────────────────
 
 const TONE_COLORS: Record<PinyinTone['tone'], string> = {
     First: '#c62828',
@@ -469,9 +448,6 @@ interface CardProps {
 function Card({ item, showDetails, footerControls }: CardProps) {
     // ── Initial / Final card ──────────────────────────────────────────────────
     if (item.type === 'initial' || item.type === 'final') {
-        const groupColor = item.type === 'initial'
-            ? INITIAL_GROUP_COLORS[item.group as PinyinInitial['group']]
-            : FINAL_GROUP_COLORS[item.group as PinyinFinal['group']];
         return (
             <div className={`card ${footerControls ? 'with-inline-controls' : ''}`}>
                 <div className="card-content-area">
@@ -488,19 +464,6 @@ function Card({ item, showDetails, footerControls }: CardProps) {
                         className={`meaning-label ${!showDetails ? 'hidden' : ''}`}
                     >
                         {item.exampleMeaning.toLocaleLowerCase()}
-                    </div>
-                    <div
-                        data-testid="class-label"
-                        className={`class-label ${!showDetails ? 'hidden' : ''}`}
-                        style={{ color: groupColor }}
-                    >
-                        {item.group.toLocaleLowerCase()}
-                    </div>
-                    <div
-                        data-testid="pair-label"
-                        className={`pair-label ${!showDetails ? 'hidden' : ''}`}
-                    >
-                        {item.note ?? ' '}
                     </div>
                 </div>
                 {footerControls}
@@ -537,12 +500,6 @@ function Card({ item, showDetails, footerControls }: CardProps) {
                     style={{ color: TONE_COLORS[item.tone] }}
                 >
                     {item.tone.toLocaleLowerCase()}
-                </div>
-                <div
-                    data-testid="rule-note"
-                    className={`rule-tone-mark ${!showDetails ? 'hidden' : ''}`}
-                >
-                    {item.note ?? ' '}
                 </div>
             </div>
             {footerControls}
@@ -610,7 +567,7 @@ export function FlashcardDeck({
         if (!currentCard) {
             return;
         }
-        speakChinese(getFlashcardSpeechText(currentCard), getFlashcardAudio(currentCard));
+        speakChinese(getFlashcardSpeechText(currentCard));
     }
 
     function handleNext() {
@@ -813,13 +770,16 @@ interface VocabularyDeckProps {
     onToggleImprovement?: (cardId: string, label: string) => void;
 }
 
+function buildVocabularyDeck(): VocabItem[] {
+    return shuffleArray(uniqueByStableKey(VOCABULARY, getVocabularyDeckKey));
+}
+
 export function VocabularyDeck({
     onBack,
     isImprovementSelected,
     onToggleImprovement,
 }: VocabularyDeckProps) {
-    const [selectedCategory, setSelectedCategory] = useState<VocabularyCategory | null>(null);
-    const [deck, setDeck] = useState<VocabItem[]>([]);
+    const [deck, setDeck] = useState<VocabItem[]>(() => buildVocabularyDeck());
     const [currentIndex, setCurrentIndex] = useState(0);
     const [showAnswer, setShowAnswer] = useState(false);
     const [direction, setDirection] = useState<QuizDirection>('en-to-zh');
@@ -828,23 +788,14 @@ export function VocabularyDeck({
     const currentCard = !isDeckComplete ? deck[currentIndex] : null;
     const currentCardId = currentCard ? getVocabularyId(currentCard) : null;
 
-    function startDeck(cat: VocabularyCategory | null) {
-        const items = cat
-            ? VOCABULARY.filter(v => v.category === cat)
-            : VOCABULARY;
-        const uniqueItems = uniqueByStableKey(items, getVocabularyDeckKey);
-        setSelectedCategory(cat);
-        setDeck(shuffleArray(uniqueItems));
+    function handleRestart() {
+        setDeck(buildVocabularyDeck());
         setCurrentIndex(0);
         setShowAnswer(false);
     }
 
-    function handleRestart() {
-        startDeck(selectedCategory);
-    }
-
     function handleShuffle() {
-        startDeck(selectedCategory);
+        handleRestart();
     }
 
     function handleBackToStart() {
@@ -856,7 +807,7 @@ export function VocabularyDeck({
         if (!currentCard) {
             return;
         }
-        speakChinese(currentCard.chinese, currentCard.audio);
+        speakChinese(currentCard.chinese);
     }
 
     function handleNext() {
@@ -871,13 +822,6 @@ export function VocabularyDeck({
 
     function handleToggleDirection() {
         setDirection(d => d === 'zh-to-en' ? 'en-to-zh' : 'zh-to-en');
-        setShowAnswer(false);
-    }
-
-    function handleBackToCategories() {
-        setSelectedCategory(null);
-        setDeck([]);
-        setCurrentIndex(0);
         setShowAnswer(false);
     }
 
@@ -931,48 +875,6 @@ export function VocabularyDeck({
         </div>
     );
 
-    // ── Category selection screen ──
-    if (deck.length === 0) {
-        return (
-            <div className="container">
-                <div className="centred">
-                    <div className="menu-title">Vocabulary</div>
-                    <div className="menu-subtitle">Choose a category</div>
-                    <div className="category-grid">
-                        {VOCABULARY_CATEGORIES.map(cat => (
-                            <button
-                                key={cat.id}
-                                className="button category-button"
-                                onClick={() => startDeck(cat.id)}
-                            >
-                                {cat.label}
-                            </button>
-                        ))}
-                        {VOCABULARY_CATEGORIES.length % 2 === 1 && (
-                            <button
-                                className="button category-button"
-                                onClick={() => startDeck(null)}
-                            >
-                                All
-                            </button>
-                        )}
-                    </div>
-                    {VOCABULARY_CATEGORIES.length % 2 === 0 && (
-                        <button
-                            className="button menu-button"
-                            onClick={() => startDeck(null)}
-                        >
-                            All
-                        </button>
-                    )}
-                    <button className="button menu-button back-button" onClick={onBack}>
-                        Back
-                    </button>
-                </div>
-            </div>
-        );
-    }
-
     return (
         <div className="container">
             {isDeckComplete ? (
@@ -981,9 +883,6 @@ export function VocabularyDeck({
                     <div className="complete-buttons">
                         <button className="button" onClick={handleRestart}>
                             Start Again
-                        </button>
-                        <button className="button" onClick={handleBackToCategories}>
-                            Choose Category
                         </button>
                         <button className="button back-button" onClick={onBack}>
                             Back to Menu
@@ -1046,9 +945,9 @@ export function VocabularyDeck({
                     </div>
                     <button
                         className="util-button util-button-back"
-                        onClick={handleBackToCategories}
+                        onClick={onBack}
                     >
-                        Back to Categories
+                        Back to Menu
                     </button>
                 </div>
             )}
@@ -1111,11 +1010,11 @@ function ImprovementDeck({
         }
 
         if (currentCard.kind === 'pinyin') {
-            speakChinese(getFlashcardSpeechText(currentCard.item), getFlashcardAudio(currentCard.item));
+            speakChinese(getFlashcardSpeechText(currentCard.item));
             return;
         }
 
-        speakChinese(currentCard.item.chinese, currentCard.item.audio);
+        speakChinese(currentCard.item.chinese);
     }
 
     function handleNext() {

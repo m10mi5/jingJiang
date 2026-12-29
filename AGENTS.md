@@ -7,11 +7,11 @@ Mandarin Chinese flashcard web app (Vite + React 19 + TypeScript), sibling of `~
 1. `PROJECT_SPEC.md` is the single source of truth — update it with every structural change.
 2. After every code change run `npm run ci` (typecheck + tests). Both must pass. Logic/data changes need test updates.
 3. **Data files are generated.** Never edit `src/pinyin.ts` or `src/vocabulary.ts` by hand:
-   - Edit `book/pinyin.json` (initials / finals / tones) or `book/my_vocab.json` (user's own vocabulary list, curated from `vocab.md`).
-   - Run `python3 book/generate.py` to regenerate the TS files and `book/audio_manifest.json`.
-   - Run `python3 book/generate_audio.py` to synthesise any missing MP3s (edge-tts, voice `zh-CN-XiaoxiaoNeural`) into `public/audio/`.
-4. **Audio is pre-generated incrementally.** `generate.py` only sets a card's `audio` field when the MP3 already exists in `public/audio/`; cards without one fall back to device zh-CN TTS (`speakChinese()`). Finish pending files with `python3 book/generate_audio.py` whenever convenient, then re-run `generate.py`. Goal: every card has a pre-generated MP3.
-5. The user's own vocabulary arrives in `vocab.md` as rough `pinyin:english` lines (often without tones, with typos). Curate them into `book/my_vocab.json` (category `my-vocab`): fix pinyin, add tone marks, hanzi, grammar. Then regenerate + regenerate audio.
+   - Edit `book/pinyin.json` (initials / finals / tones) or `book/my_vocab.json` (the user's vocabulary list).
+   - Run `python3 book/generate.py` to regenerate the TS files.
+4. **Audio is device speech synthesis only — no MP3 files.** `speakChinese(text)` in `src/speech.ts` uses the browser's Web Speech API (`SpeechSynthesisUtterance`, `lang = 'zh-CN'`, preferring a Chinese voice from `getVoices()`). Never add audio files, `audio` fields, or a TTS generation step.
+5. The user's own vocabulary arrives in `vocab.md` as rough `pinyin:english` lines (often without tones, with typos). Curate them into `book/my_vocab.json`: fix pinyin, add tone marks, hanzi, grammar. Then regenerate. A graded card shows only the pinyin symbol, example hanzi, example pinyin and meaning — no pronunciation hints or articulation groups.
+6. Vocabulary has a single flat deck (no categories, no "All" button) — `VocabularyDeck` opens directly into the cards.
 
 ## Commands
 
@@ -19,10 +19,9 @@ Mandarin Chinese flashcard web app (Vite + React 19 + TypeScript), sibling of `~
 npm run dev         # dev server
 npm run ci          # typecheck + tests (run after every change)
 npm run build       # production build -> dist/
-python3 book/generate.py        # JSON -> TS data + audio manifest
-python3 book/generate_audio.py  # manifest -> MP3s (only missing files)
+python3 book/generate.py        # JSON -> TS data
 ```
 
 ## Deployment
 
-GitHub Actions (`.github/workflows/deploy.yml`) runs `npm run ci` + build and publishes `dist/` to the `gh-pages` branch on every push to `main`. Vite `base` is `/jingJiang/` and must match the repo name.
+GitHub Actions (`.github/workflows/deploy.yml`) runs `npm run ci` + build and publishes `dist/` to the `gh-pages` branch on every push to `main`. Vite `base` is `/jingJiang/` and must match the repo name (case-sensitive: the repo is `m10mi5/jingJiang`).
