@@ -12,6 +12,7 @@ export function speakChinese(text: string): void {
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = 'zh-CN';
+    utterance.rate = 0.7;
 
     const voices = window.speechSynthesis.getVoices();
     const zhVoice = voices.find(v => /^zh([-_]CN)?/i.test(v.lang))

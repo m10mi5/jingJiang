@@ -417,6 +417,8 @@ function useCardGestures(
     };
 }
 
+const PINYIN_ALL: FlashcardItem[] = [...PINYIN_INITIALS, ...PINYIN_FINALS];
+
 const IMPROVEMENT_LIBRARY: ImprovementCard[] = [
     ...PINYIN_INITIALS.map(item => ({ kind: 'pinyin', id: getFlashcardId(item), item }) as const),
     ...PINYIN_FINALS.map(item => ({ kind: 'pinyin', id: getFlashcardId(item), item }) as const),
@@ -1217,7 +1219,7 @@ function PlaceholderScreen({ title, onBack }: PlaceholderScreenProps) {
 
 // ─── Pinyin deck selector ────────────────────────────────────────────────────
 
-type PinyinMode = 'MENU' | 'INITIALS' | 'FINALS' | 'TONES';
+type PinyinMode = 'MENU' | 'INITIALS' | 'FINALS' | 'TONES' | 'ALL';
 
 interface PinyinScreenProps {
     onBack: () => void;
@@ -1265,6 +1267,17 @@ function PinyinScreen({
         );
     }
 
+    if (mode === 'ALL') {
+        return (
+            <FlashcardDeck
+                data={PINYIN_ALL}
+                onBack={() => setMode('MENU')}
+                isImprovementSelected={isImprovementSelected}
+                onToggleImprovement={onToggleImprovement}
+            />
+        );
+    }
+
     return (
         <div className="container">
             <div className="centred">
@@ -1287,6 +1300,12 @@ function PinyinScreen({
                     onClick={() => setMode('TONES')}
                 >
                     Practice Tones
+                </button>
+                <button
+                    className="button menu-button"
+                    onClick={() => setMode('ALL')}
+                >
+                    Practice Initials + Finals
                 </button>
                 <button className="button menu-button back-button" onClick={onBack}>
                     Back

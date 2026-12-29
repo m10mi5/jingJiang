@@ -6,8 +6,8 @@ Mandarin Chinese flashcard web app (Vite + React 19 + TypeScript), sibling of `~
 
 1. `PROJECT_SPEC.md` is the single source of truth — update it with every structural change.
 2. After every code change run `npm run ci` (typecheck + tests). Both must pass. Logic/data changes need test updates.
-3. **Data lives directly in TS.** `src/pinyin.ts` (initials / finals / tones) and `src/vocabulary.ts` (the user's vocabulary list) are hand-edited source files — no JSON, no generator scripts.
-4. **Audio is device speech synthesis only — no MP3 files.** `speakChinese(text)` in `src/speech.ts` uses the browser's Web Speech API (`SpeechSynthesisUtterance`, `lang = 'zh-CN'`, preferring a Chinese voice from `getVoices()`). Never add audio files, `audio` fields, or a TTS generation step.
+3. Data lives directly in TS. `src/pinyin.ts` (initials / finals / tones) and `src/vocabulary.ts` (the user's vocabulary list) are hand-edited source files — no JSON, no generator scripts.
+4. Audio is device speech synthesis only `speakChinese(text)` in `src/speech.ts` uses the browser's Web Speech API (`SpeechSynthesisUtterance`, `lang = 'zh-CN'`, preferring a Chinese voice from `getVoices()`). Never add audio files, `audio` fields, or a TTS generation step.
 5. The user's own vocabulary arrives in `vocab.md` as rough `pinyin:english` lines (often without tones, with typos). Curate them into `src/vocabulary.ts`: fix pinyin, add tone marks, hanzi, grammar. A graded card shows only the pinyin symbol, example hanzi, example pinyin and meaning — no pronunciation hints or articulation groups.
 6. Vocabulary has a single flat deck (no categories, no "All" button) — `VocabularyDeck` opens directly into the cards.
 

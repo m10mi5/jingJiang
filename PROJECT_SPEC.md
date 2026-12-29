@@ -46,6 +46,7 @@ jingJiang/
     ├── main.tsx        # React DOM entry point
     ├── App.tsx         # Root router + Pinyin/Vocabulary/Improvement decks + Card components
     ├── App.test.tsx    # Full test suite
+    ├── speech.test.ts  # speakChinese() unit tests
     ├── styles.css      # All styles (kept in sync with sawasdeeApp)
     ├── speech.ts       # speakChinese() — Web Speech API wrapper (zh-CN)
     ├── setupTests.ts   # Vitest setup (cleanup after each test)
@@ -153,6 +154,7 @@ export function speakChinese(text: string): void
 
 - Uses the device's Web Speech API (`SpeechSynthesisUtterance`, `lang = 'zh-CN'`).
 - Picks a Chinese voice from `speechSynthesis.getVoices()` when one exists.
+- Sets `rate = 0.7` so words are spoken slowly enough to learn from.
 - Cancels any queued utterance before speaking.
 - **No audio files / MP3s exist in this project** — the device voice is the only audio source.
 
@@ -165,7 +167,7 @@ export function speakChinese(text: string): void
 | Component / Function | Role |
 |---|---|
 | `App` | Root screen router + cache-backed improvement selection state + toast notifications |
-| `PinyinScreen` | Pinyin menu dispatching to initials/finals/tones `FlashcardDeck` |
+| `PinyinScreen` | Pinyin menu dispatching to initials/finals/tones decks and a combined INITIALS + FINALS deck (`PINYIN_ALL`) |
 | `FlashcardDeck` | Pinyin card deck with swipe navigation, double-tap improvement toggle, audio, detail toggle |
 | `VocabularyDeck` | Flat vocab deck (no categories) with direction toggle (EN → ZH / ZH → EN) |
 | `ImprovementDeck` | Replays user-selected cards from pinyin + vocabulary decks |
@@ -208,7 +210,7 @@ Swipe completion listens for release events globally (`mouseup` / `touchend`). I
 
 ## Test Suite — `App.test.tsx`
 
-**58 passing tests** covering:
+**63 passing tests** (`App.test.tsx` 60 + `speech.test.ts` 3) covering:
 
 1. `shuffleArray`, `autoFitStyle`
 2. Data normalisation (lowercase, no CJK in english/pinyin, no trailing full stops, valid grammar labels)
@@ -217,6 +219,7 @@ Swipe completion listens for release events globally (`mouseup` / `touchend`). I
 5. Vocabulary deck flow (direct deck entry, direction toggle, reveal/hide, speak, completion, autoFit)
 6. Pinyin deck rendering (symbol, no group/hint labels, detail visibility, tone card colours)
 7. Gesture navigation (swipe, zone taps, long press) and play-button speech calls
+8. `speakChinese()` — zh-CN lang, slow rate (< 1), Chinese voice preference, no-crash without speechSynthesis
 
 ---
 
@@ -245,7 +248,7 @@ npm run preview             # preview production build
 1. **Sibling parity with sawasdeeApp** — identical CSS classes, gesture logic, deck flow, and screen structure so the apps can merge into a multi-language app later.
 2. **Data in TS** — `src/pinyin.ts` and `src/vocabulary.ts` are the hand-edited source of truth; no JSON or generator step.
 3. **Device speech synthesis only** — `speakChinese()` wraps the Web Speech API (`zh-CN`); no MP3s, no audio fields, no offline TTS step. Works everywhere as long as the device has a Chinese voice.
-4. **Pinyin as the first mode** — home menu leads with Pinyin (initials / finals / tones); Script and Writing are explicit "Coming soon" placeholders until their content lands.
+4. **Pinyin as the first mode** — home menu leads with Pinyin (initials / finals / tones plus a combined "Practice Initials + Finals" deck); Script and Writing are explicit "Coming soon" placeholders until their content lands.
 5. **Minimal pinyin cards** — no articulation groups or pronunciation hints; the card teaches symbol → example hanzi/pinyin/meaning only.
 6. **Flat vocabulary** — vocabulary is the user's own list (`vocab.md` curated into `src/vocabulary.ts`). No categories, no "All" button; `VocabularyDeck` opens straight into the shuffled deck.
 7. **TypeScript, web-only, Vite + React, plain CSS** — same stack and rationale as sawasdeeApp; no navigation library, views rendered conditionally via `mode` state.

@@ -229,6 +229,23 @@ describe('<App /> home screen', () => {
         expect(getByTestId('card-gesture-surface')).toBeTruthy();
     });
 
+    it('shows a combined initials + finals deck button in the pinyin menu', () => {
+        const { getByText } = render(<App />);
+        fireEvent.click(getByText('Pinyin'));
+        expect(getByText('Practice Initials + Finals')).toBeTruthy();
+    });
+
+    it('opens a combined deck with all initials and finals', () => {
+        const { getByText, getAllByText } = render(<App />);
+        fireEvent.click(getByText('Pinyin'));
+        fireEvent.click(getByText('Practice Initials + Finals'));
+        const total = PINYIN_INITIALS.length + PINYIN_FINALS.length;
+        for (let i = 0; i < total; i++) {
+            fireEvent.click(getAllByText('Next')[0]);
+        }
+        expect(getByText('Deck Complete!')).toBeTruthy();
+    });
+
     it('returns from pinyin deck menu to home via Back', () => {
         const { getByText } = render(<App />);
         fireEvent.click(getByText('Pinyin'));
