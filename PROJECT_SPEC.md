@@ -42,10 +42,6 @@ jingJiang/
 │   ├── copilot-instructions.md
 │   └── workflows/
 │       └── deploy.yml  # GHA: build + publish dist to gh-pages branch on push to main
-├── book/
-│   ├── pinyin.json     # Source of truth: initials, finals, tones
-│   ├── my_vocab.json   # Source of truth: the user's vocabulary (curated from vocab.md)
-│   └── generate.py     # JSON -> src/pinyin.ts + src/vocabulary.ts
 └── src/
     ├── main.tsx        # React DOM entry point
     ├── App.tsx         # Root router + Pinyin/Vocabulary/Improvement decks + Card components
@@ -53,25 +49,20 @@ jingJiang/
     ├── styles.css      # All styles (kept in sync with sawasdeeApp)
     ├── speech.ts       # speakChinese() — Web Speech API wrapper (zh-CN)
     ├── setupTests.ts   # Vitest setup (cleanup after each test)
-    ├── pinyin.ts       # GENERATED: PINYIN_INITIALS / PINYIN_FINALS / PINYIN_TONES
-    ├── vocabulary.ts   # GENERATED: VOCABULARY
+    ├── pinyin.ts       # Hand-edited data: PINYIN_INITIALS / PINYIN_FINALS / PINYIN_TONES
+    ├── vocabulary.ts   # Hand-edited data: VOCABULARY
     └── utils.ts        # shuffleArray<T>() + autoFitStyle() pure functions
 ```
 
 ---
 
-## Data Generation Pipeline
+## Data
 
-`src/pinyin.ts` and `src/vocabulary.ts` are **generated files** — never edit them by hand.
-
-1. Edit `book/pinyin.json` or `book/my_vocab.json`.
-2. `python3 book/generate.py` regenerates the TS files.
-
-`.gitignore` excludes only `book/*.pdf` — the JSON sources and generator are tracked.
+`src/pinyin.ts` and `src/vocabulary.ts` are plain hand-edited TypeScript sources — no JSON layer, no generator script.
 
 ---
 
-## Data — `pinyin.ts` (generated)
+## Data — `pinyin.ts`
 
 ### Interfaces
 
@@ -115,7 +106,7 @@ A pinyin card shows only the symbol, the example hanzi and (on reveal) the examp
 
 ---
 
-## Data — `vocabulary.ts` (generated)
+## Data — `vocabulary.ts`
 
 ### Interfaces
 
@@ -132,7 +123,7 @@ export interface VocabItem {
 
 ### Content — 140 vocabulary items
 
-The user's own vocabulary only, curated from `vocab.md` (rough pinyin, often without tones or with typos) into correct hanzi + tone-marked pinyin. Notable fixes: `ij` → 一 yī, `gi` → 七 qī, `shen de ma` → 真的吗 zhēn de ma, `bu you` → 没有 méi yǒu, `zhe dao` → 知道 zhī dào, `zua tian` → 昨天 zuó tiān, `nou rou` → 牛肉 niú ròu, `zi shou jian` → 洗手间 xǐ shǒu jiān, `yao` → 幺 yāo (one in phone numbers).
+The user's own vocabulary only, curated from `vocab.md` (rough pinyin, often without tones or with typos) into correct hanzi + tone-marked pinyin directly in `src/vocabulary.ts`. Notable fixes: `ij` → 一 yī, `gi` → 七 qī, `shen de ma` → 真的吗 zhēn de ma, `bu you` → 没有 méi yǒu, `zhe dao` → 知道 zhī dào, `zua tian` → 昨天 zuó tiān, `nou rou` → 牛肉 niú ròu, `zi shou jian` → 洗手间 xǐ shǒu jiān, `yao` → 幺 yāo (one in phone numbers).
 
 There are **no vocabulary categories** — the vocabulary is a single flat deck that opens directly into the cards.
 
@@ -245,7 +236,6 @@ npm run typecheck           # type check
 npm run ci                  # typecheck + tests
 npm run build               # production build -> dist/
 npm run preview             # preview production build
-python3 book/generate.py    # JSON -> TS data
 ```
 
 ---
@@ -253,11 +243,11 @@ python3 book/generate.py    # JSON -> TS data
 ## Design Decisions
 
 1. **Sibling parity with sawasdeeApp** — identical CSS classes, gesture logic, deck flow, and screen structure so the apps can merge into a multi-language app later.
-2. **Generated data files** — content lives in `book/*.json`; `generate.py` produces typed TS. No hand-editing of `src/pinyin.ts` / `src/vocabulary.ts`.
+2. **Data in TS** — `src/pinyin.ts` and `src/vocabulary.ts` are the hand-edited source of truth; no JSON or generator step.
 3. **Device speech synthesis only** — `speakChinese()` wraps the Web Speech API (`zh-CN`); no MP3s, no audio fields, no offline TTS step. Works everywhere as long as the device has a Chinese voice.
 4. **Pinyin as the first mode** — home menu leads with Pinyin (initials / finals / tones); Script and Writing are explicit "Coming soon" placeholders until their content lands.
 5. **Minimal pinyin cards** — no articulation groups or pronunciation hints; the card teaches symbol → example hanzi/pinyin/meaning only.
-6. **Flat vocabulary** — vocabulary is the user's own list (`vocab.md` curated into `book/my_vocab.json`). No categories, no "All" button; `VocabularyDeck` opens straight into the shuffled deck.
+6. **Flat vocabulary** — vocabulary is the user's own list (`vocab.md` curated into `src/vocabulary.ts`). No categories, no "All" button; `VocabularyDeck` opens straight into the shuffled deck.
 7. **TypeScript, web-only, Vite + React, plain CSS** — same stack and rationale as sawasdeeApp; no navigation library, views rendered conditionally via `mode` state.
 8. **Non-mutating Fisher-Yates shuffle** — `shuffleArray` copies its input.
 9. **Union discriminant** — `FlashcardItem` narrows via the `type` tag (`initial` / `final` / `tone`).

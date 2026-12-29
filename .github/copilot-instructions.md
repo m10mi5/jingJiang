@@ -19,15 +19,9 @@ Keep the spec accurate and self-contained — a developer reading only `PROJECT_
 
 ---
 
-## Data files are generated
+## Data files
 
-Never edit `src/pinyin.ts` or `src/vocabulary.ts` directly. Edit the JSON sources in `book/` (`pinyin.json`, `my_vocab.json`), then run:
-
-```bash
-python3 book/generate.py        # regenerate TS
-```
-
-The user's rough word list `vocab.md` is curated into `book/my_vocab.json` (fix tones, add hanzi and grammar) — never wired in raw.
+`src/pinyin.ts` and `src/vocabulary.ts` are hand-edited source files — there is no JSON or generator step. The user's rough word list `vocab.md` is curated directly into `src/vocabulary.ts` (fix tones, add hanzi and grammar) — never wired in raw.
 
 ---
 

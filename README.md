@@ -66,13 +66,9 @@ Open the URL shown by Vite (usually http://localhost:5173).
 
 ## Updating Content
 
-```bash
-# edit book/pinyin.json or book/my_vocab.json, then:
-python3 book/generate.py        # regenerate src/*.ts
-npm run ci                      # verify
-```
+Content is plain TypeScript — edit `src/pinyin.ts` (initials, finals, tones) or `src/vocabulary.ts` (vocabulary list) directly, then run `npm run ci`.
 
-New words jotted into `vocab.md` get curated into `book/my_vocab.json` (correct tones + hanzi) on the next content pass.
+New words jotted into `vocab.md` get curated into `src/vocabulary.ts` (correct tones + hanzi) on the next content pass.
 
 ## Development Commands
 
