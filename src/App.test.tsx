@@ -6,11 +6,15 @@ import type { Grammar, VocabItem } from './vocabulary';
 import { autoFitStyle, shuffleArray } from './utils';
 import App, { FlashcardDeck, VocabularyDeck } from './App';
 
-vi.mock('./speech', () => ({
-    speakChinese: vi.fn(),
-}));
+vi.mock('./speech', async importOriginal => {
+    const actual = await importOriginal<typeof import('./speech')>();
+    return {
+        ...actual,
+        speakChinese: vi.fn(),
+    };
+});
 
-import { speakChinese } from './speech';
+import { speakChinese, getSpeechRate } from './speech';
 
 beforeEach(() => {
     window.localStorage.clear();
@@ -723,5 +727,40 @@ describe('Play button', () => {
         fireEvent.click(getByTestId('play-btn'));
         const text = (speakChinese as ReturnType<typeof vi.fn>).mock.calls[0][0];
         expect(PINYIN_TONES.map(t => t.hanzi)).toContain(text);
+    });
+});
+
+// ── 6. Speech rate slider ─────────────────────────────────────────────────────
+
+describe('Speech rate slider', () => {
+    it('is rendered in pinyin decks with the current rate', () => {
+        const { getByTestId } = renderInitialsDeck();
+        const slider = getByTestId('speech-rate-slider') as HTMLInputElement;
+        expect(slider.type).toBe('range');
+        expect(Number(slider.value)).toBe(getSpeechRate());
+        expect(getByTestId('speech-rate-value').textContent).toMatch(/×$/);
+    });
+
+    it('is rendered in vocabulary and improvement decks', () => {
+        const vocab = render(<VocabularyDeck onBack={vi.fn()} />);
+        expect(vocab.getByTestId('speech-rate-slider')).toBeTruthy();
+        vocab.unmount();
+    });
+
+    it('updates the displayed rate and the shared speech rate on change', () => {
+        const { getByTestId } = renderInitialsDeck();
+        const slider = getByTestId('speech-rate-slider');
+        fireEvent.change(slider, { target: { value: '1.2' } });
+        expect(getByTestId('speech-rate-value').textContent).toBe('1.20×');
+        expect(getSpeechRate()).toBe(1.2);
+    });
+
+    it('persists the chosen rate across deck remounts', () => {
+        const first = renderInitialsDeck();
+        fireEvent.change(first.getByTestId('speech-rate-slider'), { target: { value: '0.5' } });
+        first.unmount();
+
+        const second = renderInitialsDeck();
+        expect(Number((second.getByTestId('speech-rate-slider') as HTMLInputElement).value)).toBe(0.5);
     });
 });

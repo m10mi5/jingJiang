@@ -4,8 +4,49 @@
 // utterance object is garbage-collected while it is playing.
 let currentUtterance: SpeechSynthesisUtterance | null = null;
 
+export const MIN_SPEECH_RATE = 0.4;
+export const MAX_SPEECH_RATE = 1.4;
+export const DEFAULT_SPEECH_RATE = 0.7;
+
+const SPEECH_RATE_STORAGE_KEY = 'jingjiang-speech-rate';
+
 interface AudioSessionLike {
     type?: string;
+}
+
+function clampSpeechRate(rate: number): number {
+    return Math.min(MAX_SPEECH_RATE, Math.max(MIN_SPEECH_RATE, rate));
+}
+
+function loadSpeechRate(): number {
+    if (typeof window === 'undefined') {
+        return DEFAULT_SPEECH_RATE;
+    }
+    try {
+        const raw = window.localStorage.getItem(SPEECH_RATE_STORAGE_KEY);
+        const parsed = raw === null ? NaN : Number(raw);
+        return Number.isFinite(parsed) ? clampSpeechRate(parsed) : DEFAULT_SPEECH_RATE;
+    } catch {
+        return DEFAULT_SPEECH_RATE;
+    }
+}
+
+let speechRate = loadSpeechRate();
+
+export function getSpeechRate(): number {
+    return speechRate;
+}
+
+export function setSpeechRate(rate: number): void {
+    speechRate = clampSpeechRate(rate);
+    if (typeof window === 'undefined') {
+        return;
+    }
+    try {
+        window.localStorage.setItem(SPEECH_RATE_STORAGE_KEY, String(speechRate));
+    } catch {
+        // Ignore storage errors in private mode or strict environments.
+    }
 }
 
 // iOS routes Web Speech through the ambient audio session, which is muted by
@@ -55,7 +96,7 @@ export function speakChinese(text: string): void {
 
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = 'zh-CN';
-    utterance.rate = 0.7;
+    utterance.rate = speechRate;
     utterance.volume = 1;
 
     const voice = getChineseVoice(synth);

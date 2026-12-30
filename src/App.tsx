@@ -11,7 +11,7 @@ import type { PinyinInitial, PinyinFinal, PinyinTone } from './pinyin';
 import { VOCABULARY } from './vocabulary';
 import type { VocabItem } from './vocabulary';
 import { autoFitStyle, shuffleArray } from './utils';
-import { speakChinese } from './speech';
+import { speakChinese, getSpeechRate, setSpeechRate, MIN_SPEECH_RATE, MAX_SPEECH_RATE } from './speech';
 
 // ─── Shared type ─────────────────────────────────────────────────────────────
 
@@ -165,6 +165,40 @@ function saveImprovementCache(ids: Set<string>): void {
 
 function stopGesturePropagation(event: ReactMouseEvent<HTMLElement> | ReactTouchEvent<HTMLElement>) {
     event.stopPropagation();
+}
+
+function SpeechRateControl() {
+    const [rate, setRate] = useState<number>(() => getSpeechRate());
+
+    function handleChange(value: number) {
+        const next = Math.round(Math.min(MAX_SPEECH_RATE, Math.max(MIN_SPEECH_RATE, value)) * 100) / 100;
+        setSpeechRate(next);
+        setRate(next);
+    }
+
+    return (
+        <div className="rate-row" data-testid="speech-rate-control">
+            <span className="rate-label">Speed</span>
+            <input
+                data-testid="speech-rate-slider"
+                className="rate-slider"
+                type="range"
+                aria-label="Speech speed"
+                min={MIN_SPEECH_RATE}
+                max={MAX_SPEECH_RATE}
+                step={0.05}
+                value={rate}
+                onMouseDown={stopGesturePropagation}
+                onMouseUp={stopGesturePropagation}
+                onTouchStart={stopGesturePropagation}
+                onTouchEnd={stopGesturePropagation}
+                onChange={event => handleChange(Number(event.target.value))}
+            />
+            <span className="rate-value" data-testid="speech-rate-value">
+                {rate.toFixed(2)}×
+            </span>
+        </div>
+    );
 }
 
 function useCardGestures(
@@ -692,6 +726,7 @@ export function FlashcardDeck({
                             Next
                         </button>
                     </div>
+                    <SpeechRateControl />
                     <div className="util-row">
                         <button
                             data-testid="back-to-start-btn"
@@ -940,6 +975,7 @@ export function VocabularyDeck({
                             Next
                         </button>
                     </div>
+                    <SpeechRateControl />
                     <div className="util-row">
                         <button
                             data-testid="back-to-start-btn"
@@ -1179,6 +1215,7 @@ function ImprovementDeck({
                             Next
                         </button>
                     </div>
+                    <SpeechRateControl />
                     <div className="util-row">
                         <button
                             data-testid="back-to-start-btn"

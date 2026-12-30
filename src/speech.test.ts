@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { speakChinese } from './speech';
+import { speakChinese, getSpeechRate, setSpeechRate, DEFAULT_SPEECH_RATE, MIN_SPEECH_RATE, MAX_SPEECH_RATE } from './speech';
 
 describe('speakChinese()', () => {
     const speak = vi.fn();
@@ -105,5 +105,54 @@ describe('speakChinese()', () => {
     it('does nothing when speech synthesis is unavailable', () => {
         Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: undefined });
         expect(() => speakChinese('好')).not.toThrow();
+    });
+});
+
+describe('Speech rate', () => {
+    beforeEach(() => {
+        window.localStorage.clear();
+        setSpeechRate(DEFAULT_SPEECH_RATE);
+    });
+
+    it('defaults to a slow rate', () => {
+        expect(getSpeechRate()).toBe(DEFAULT_SPEECH_RATE);
+        expect(DEFAULT_SPEECH_RATE).toBeLessThan(1);
+    });
+
+    it('clamps rates to the allowed range', () => {
+        setSpeechRate(5);
+        expect(getSpeechRate()).toBe(MAX_SPEECH_RATE);
+        setSpeechRate(0.01);
+        expect(getSpeechRate()).toBe(MIN_SPEECH_RATE);
+    });
+
+    it('persists the chosen rate in localStorage', () => {
+        setSpeechRate(1.1);
+        expect(window.localStorage.getItem('jingjiang-speech-rate')).toBe('1.1');
+    });
+
+    it('speakChinese uses the configured rate', () => {
+        setSpeechRate(1.2);
+        const speak = vi.fn();
+        class FakeUtterance {
+            text: string;
+            lang = '';
+            rate = 1;
+            volume = 1;
+            voice: unknown = null;
+            constructor(text: string) { this.text = text; }
+        }
+        vi.stubGlobal('SpeechSynthesisUtterance', FakeUtterance);
+        Object.defineProperty(window, 'speechSynthesis', {
+            configurable: true,
+            value: { speak, cancel: vi.fn(), resume: vi.fn(), getVoices: () => [], speaking: false, pending: false, paused: false },
+        });
+        try {
+            speakChinese('好');
+            expect((speak.mock.calls[0][0] as FakeUtterance).rate).toBe(1.2);
+        } finally {
+            vi.unstubAllGlobals();
+            setSpeechRate(DEFAULT_SPEECH_RATE);
+        }
     });
 });

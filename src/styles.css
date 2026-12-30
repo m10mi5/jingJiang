@@ -628,3 +628,31 @@ body {
     margin-bottom: 20px;
   }
 }
+
+/* ─── Speech speed slider ──────────────────────────────────────────────────── */
+
+.rate-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: clamp(220px, 60vw, 320px);
+  margin: 4px 0;
+  font-size: 13px;
+  color: #777;
+}
+
+.rate-label {
+  letter-spacing: 0.02em;
+}
+
+.rate-slider {
+  flex: 1;
+  margin: 0;
+  accent-color: #111;
+}
+
+.rate-value {
+  min-width: 44px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}

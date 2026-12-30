@@ -154,7 +154,7 @@ export function speakChinese(text: string): void
 
 - Uses the device's Web Speech API (`SpeechSynthesisUtterance`, `lang = 'zh-CN'`).
 - Picks a Chinese voice from `speechSynthesis.getVoices()` when one exists.
-- Sets `rate = 0.7` so words are spoken slowly enough to learn from.
+- Uses the user-adjustable speech rate (default `0.7`), controlled by a slider on every card deck and persisted in localStorage (`jingjiang-speech-rate`).
 - iOS Safari compatibility:
   - Only calls `cancel()` when the engine is actually speaking/pending — cancelling an idle engine right before `speak()` silences playback on iOS.
   - Keeps a module-level reference to the active utterance (iOS drops utterances that get garbage-collected).
@@ -177,6 +177,7 @@ export function speakChinese(text: string): void
 | `ImprovementDeck` | Replays user-selected cards from pinyin + vocabulary decks |
 | `PlaceholderScreen` | "Coming soon" screen for Script and Writing modes |
 | `Card`, `VocabCard` | Stateless renderers for pinyin and vocab card layouts |
+| `SpeechRateControl` | Range slider (0.40×–1.40×, step 0.05) shown in every card deck; reads/writes `getSpeechRate` / `setSpeechRate` |
 | `useCardGestures` | Shared gesture hook (mouse/touch): swipe plus zone-aware tap detection |
 | Cache helpers | `loadImprovementCache`, `saveImprovementCache` (versioned localStorage payload) |
 
@@ -214,7 +215,7 @@ Swipe completion listens for release events globally (`mouseup` / `touchend`). I
 
 ## Test Suite — `App.test.tsx`
 
-**69 passing tests** (`App.test.tsx` 61 + `speech.test.ts` 8) covering:
+**77 passing tests** (`App.test.tsx` 65 + `speech.test.ts` 12) covering:
 
 1. `shuffleArray`, `autoFitStyle`
 2. Data normalisation (lowercase, no CJK in english/pinyin, no trailing full stops, valid grammar labels)
@@ -225,6 +226,7 @@ Swipe completion listens for release events globally (`mouseup` / `touchend`). I
 7. Gesture navigation (swipe, zone taps, long press) and play-button speech calls
 8. `speakChinese()` — zh-CN lang, slow rate (< 1), no cancel when idle, cancel when speaking, resume when paused, Chinese voice preference, no-crash without speechSynthesis
 9. Touch single-tap middle speaks synchronously (iOS gesture requirement)
+10. Speech rate slider — rendered in decks, updates shared rate, clamps to range, persists across remounts
 
 ---
 
