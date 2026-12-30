@@ -91,6 +91,17 @@ describe('speakChinese()', () => {
         expect(speak).toHaveBeenCalledTimes(1);
     });
 
+    it('requests a playback audio session so iOS ignores the silent switch', () => {
+        const audioSession = { type: 'ambient' };
+        Object.defineProperty(navigator, 'audioSession', { configurable: true, value: audioSession });
+        try {
+            speakChinese('好');
+            expect(audioSession.type).toBe('playback');
+        } finally {
+            Object.defineProperty(navigator, 'audioSession', { configurable: true, value: undefined });
+        }
+    });
+
     it('does nothing when speech synthesis is unavailable', () => {
         Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: undefined });
         expect(() => speakChinese('好')).not.toThrow();

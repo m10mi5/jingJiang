@@ -159,6 +159,7 @@ export function speakChinese(text: string): void
   - Only calls `cancel()` when the engine is actually speaking/pending — cancelling an idle engine right before `speak()` silences playback on iOS.
   - Keeps a module-level reference to the active utterance (iOS drops utterances that get garbage-collected).
   - Calls `resume()` if the engine was left paused.
+  - Requests a `playback` audio session (`navigator.audioSession.type = 'playback'`, iOS 16.4+) so speech is audible with the hardware silent switch on.
 - **No audio files / MP3s exist in this project** — the device voice is the only audio source.
 
 ---
@@ -213,7 +214,7 @@ Swipe completion listens for release events globally (`mouseup` / `touchend`). I
 
 ## Test Suite — `App.test.tsx`
 
-**68 passing tests** (`App.test.tsx` 61 + `speech.test.ts` 7) covering:
+**69 passing tests** (`App.test.tsx` 61 + `speech.test.ts` 8) covering:
 
 1. `shuffleArray`, `autoFitStyle`
 2. Data normalisation (lowercase, no CJK in english/pinyin, no trailing full stops, valid grammar labels)
