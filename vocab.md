@@ -139,3 +139,36 @@ nou rou: beef
 tao yan: hate
 jue de: I think
 ji rou: chicken meat
+xian zai:now
+ji:how much
+fen:minute
+dian:o'clock
+yi ke:quarter
+ban:half
+xiang xi:hour
+fen zhong:minute
+cong:from
+dao:to
+duo chong:how long?
+shi jian:time
+duo jiu: how long?
+zao shan:morning
+zhong wu:noon
+ye zi:night
+xia wu:afternoon
+wan shang:evening
+shei:who
+zhou(1,2,3,4,...):weekday
+dui:correct
+cuo:wrong
+piao:ticket
+ji piao:plane ticket
+shou ji:phone
+fai ji:airplane
+ji:machine
+huo che:train
+gou tie: bullet train
+che:car
+huo:fire
+zou:take
+mai:buy

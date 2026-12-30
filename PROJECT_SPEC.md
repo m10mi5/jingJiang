@@ -122,7 +122,7 @@ export interface VocabItem {
 }
 ```
 
-### Content — 140 vocabulary items
+### Content — 172 vocabulary items
 
 The user's own vocabulary only, curated from `vocab.md` (rough pinyin, often without tones or with typos) into correct hanzi + tone-marked pinyin directly in `src/vocabulary.ts`. Notable fixes: `ij` → 一 yī, `gi` → 七 qī, `shen de ma` → 真的吗 zhēn de ma, `bu you` → 没有 méi yǒu, `zhe dao` → 知道 zhī dào, `zua tian` → 昨天 zuó tiān, `nou rou` → 牛肉 niú ròu, `zi shou jian` → 洗手间 xǐ shǒu jiān, `yao` → 幺 yāo (one in phone numbers).
 
