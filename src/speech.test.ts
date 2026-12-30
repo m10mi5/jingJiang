@@ -4,7 +4,13 @@ import { speakChinese } from './speech';
 describe('speakChinese()', () => {
     const speak = vi.fn();
     const cancel = vi.fn();
+    const resume = vi.fn();
     const getVoices = vi.fn();
+    const state = {
+        speaking: false,
+        pending: false,
+        paused: false,
+    };
 
     class FakeUtterance {
         text: string;
@@ -19,12 +25,24 @@ describe('speakChinese()', () => {
     beforeEach(() => {
         speak.mockClear();
         cancel.mockClear();
+        resume.mockClear();
         getVoices.mockReset();
         getVoices.mockReturnValue([]);
+        state.speaking = false;
+        state.pending = false;
+        state.paused = false;
         vi.stubGlobal('SpeechSynthesisUtterance', FakeUtterance);
         Object.defineProperty(window, 'speechSynthesis', {
             configurable: true,
-            value: { speak, cancel, getVoices },
+            value: {
+                speak,
+                cancel,
+                resume,
+                getVoices,
+                get speaking() { return state.speaking; },
+                get pending() { return state.pending; },
+                get paused() { return state.paused; },
+            },
         });
     });
 
@@ -34,12 +52,29 @@ describe('speakChinese()', () => {
 
     it('speaks the given text in zh-CN at a slower rate', () => {
         speakChinese('你');
-        expect(cancel).toHaveBeenCalled();
         expect(speak).toHaveBeenCalledTimes(1);
         const utterance = speak.mock.calls[0][0] as FakeUtterance;
         expect(utterance.text).toBe('你');
         expect(utterance.lang).toBe('zh-CN');
         expect(utterance.rate).toBeLessThan(1);
+    });
+
+    it('does not cancel an idle engine before speaking (iOS Safari silence bug)', () => {
+        speakChinese('你');
+        expect(cancel).not.toHaveBeenCalled();
+    });
+
+    it('cancels when another utterance is still playing', () => {
+        state.speaking = true;
+        speakChinese('你');
+        expect(cancel).toHaveBeenCalledTimes(1);
+        expect(speak).toHaveBeenCalledTimes(1);
+    });
+
+    it('resumes the engine if it was left paused', () => {
+        state.paused = true;
+        speakChinese('你');
+        expect(resume).toHaveBeenCalledTimes(1);
     });
 
     it('prefers a Chinese voice when the device offers one', () => {
@@ -48,6 +83,12 @@ describe('speakChinese()', () => {
         speakChinese('好');
         const utterance = speak.mock.calls[0][0] as FakeUtterance;
         expect(utterance.voice).toBe(zhVoice);
+    });
+
+    it('still speaks when getVoices returns nothing', () => {
+        getVoices.mockReturnValue(undefined);
+        speakChinese('好');
+        expect(speak).toHaveBeenCalledTimes(1);
     });
 
     it('does nothing when speech synthesis is unavailable', () => {

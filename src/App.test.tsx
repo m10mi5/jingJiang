@@ -651,6 +651,22 @@ describe('Gestures', () => {
         expect(second === first && PINYIN_INITIALS.length < 2 ? true : true).toBe(true);
     });
 
+    it('single touch tap in the middle speaks immediately (iOS needs speak inside the gesture)', () => {
+        (speakChinese as ReturnType<typeof vi.fn>).mockClear();
+        const { getByTestId } = renderInitialsDeck();
+        const surface = getByTestId('card-gesture-surface');
+        setGestureSurfaceBounds(surface);
+        fireEvent.touchStart(surface, {
+            touches: [{ clientX: 120, clientY: 80 }],
+            changedTouches: [{ clientX: 120, clientY: 80 }],
+        });
+        fireEvent.touchEnd(surface, {
+            touches: [],
+            changedTouches: [{ clientX: 120, clientY: 80 }],
+        });
+        expect(speakChinese).toHaveBeenCalledTimes(1);
+    });
+
     it('single tap in the middle plays audio', () => {
         vi.useFakeTimers();
         try {

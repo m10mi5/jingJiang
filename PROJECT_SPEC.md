@@ -155,7 +155,10 @@ export function speakChinese(text: string): void
 - Uses the device's Web Speech API (`SpeechSynthesisUtterance`, `lang = 'zh-CN'`).
 - Picks a Chinese voice from `speechSynthesis.getVoices()` when one exists.
 - Sets `rate = 0.7` so words are spoken slowly enough to learn from.
-- Cancels any queued utterance before speaking.
+- iOS Safari compatibility:
+  - Only calls `cancel()` when the engine is actually speaking/pending — cancelling an idle engine right before `speak()` silences playback on iOS.
+  - Keeps a module-level reference to the active utterance (iOS drops utterances that get garbage-collected).
+  - Calls `resume()` if the engine was left paused.
 - **No audio files / MP3s exist in this project** — the device voice is the only audio source.
 
 ---
@@ -200,7 +203,7 @@ Home menu order: **Pinyin** (first), Vocabulary, Script (placeholder), Writing (
 
 - **Swipe left**: next card · **Swipe right**: previous card
 - **Single tap (left/right zone)**: previous / next card
-- **Single tap (middle zone)**: speak card text via `speakChinese`
+- **Single tap (middle zone)**: speak card text via `speakChinese` — on touch input this fires synchronously inside the gesture (iOS only allows speech synthesis in the gesture; a delayed timer is silent), on mouse it waits out the double-tap window
 - **Long press (middle zone)**: show/hide answer/details
 - **Double tap (middle zone)**: toggle membership in Improvement Needed
 
@@ -210,7 +213,7 @@ Swipe completion listens for release events globally (`mouseup` / `touchend`). I
 
 ## Test Suite — `App.test.tsx`
 
-**63 passing tests** (`App.test.tsx` 60 + `speech.test.ts` 3) covering:
+**68 passing tests** (`App.test.tsx` 61 + `speech.test.ts` 7) covering:
 
 1. `shuffleArray`, `autoFitStyle`
 2. Data normalisation (lowercase, no CJK in english/pinyin, no trailing full stops, valid grammar labels)
@@ -219,7 +222,8 @@ Swipe completion listens for release events globally (`mouseup` / `touchend`). I
 5. Vocabulary deck flow (direct deck entry, direction toggle, reveal/hide, speak, completion, autoFit)
 6. Pinyin deck rendering (symbol, no group/hint labels, detail visibility, tone card colours)
 7. Gesture navigation (swipe, zone taps, long press) and play-button speech calls
-8. `speakChinese()` — zh-CN lang, slow rate (< 1), Chinese voice preference, no-crash without speechSynthesis
+8. `speakChinese()` — zh-CN lang, slow rate (< 1), no cancel when idle, cancel when speaking, resume when paused, Chinese voice preference, no-crash without speechSynthesis
+9. Touch single-tap middle speaks synchronously (iOS gesture requirement)
 
 ---
 

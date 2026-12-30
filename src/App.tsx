@@ -184,6 +184,7 @@ function useCardGestures(
     const longPressTimeoutRef = useRef<number | null>(null);
     const longPressTriggeredRef = useRef(false);
     const ignoreMouseUntilRef = useRef(0);
+    const isTouchGestureRef = useRef(false);
 
     function shouldIgnoreMouseEvent() {
         return Date.now() < ignoreMouseUntilRef.current;
@@ -307,6 +308,15 @@ function useCardGestures(
 
         lastTapRef.current = now;
         clearSingleTapTimeout();
+
+        // iOS only lets speech synthesis run inside the gesture itself, not in
+        // a delayed timer — so on touch, speak right away and still allow a
+        // second tap inside the window to toggle Improvement Needed.
+        if (isTouchGestureRef.current) {
+            options.onSingleTapMiddle?.();
+            return;
+        }
+
         singleTapTimeoutRef.current = window.setTimeout(() => {
             options.onSingleTapMiddle?.();
             singleTapTimeoutRef.current = null;
@@ -318,6 +328,7 @@ function useCardGestures(
         if (shouldIgnoreMouseEvent()) {
             return;
         }
+        isTouchGestureRef.current = false;
         const zone = resolveTapZone(event.clientX, event.currentTarget.getBoundingClientRect());
         startGesture(event.clientX, event.clientY, zone);
     }
@@ -331,6 +342,7 @@ function useCardGestures(
 
     function handleTouchStart(event: ReactTouchEvent<HTMLDivElement>) {
         markTouchInteraction();
+        isTouchGestureRef.current = true;
         const touch = event.touches[0];
         if (!touch) {
             return;
